@@ -1,6 +1,6 @@
 from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
-from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
 
 # Loads environment variables from .env file
 # Used to securely store API keys like OPENAI_API_KEY
@@ -37,10 +37,8 @@ Given the information below about a person:
     # ChatOpenAI:
     # This is the LLM (GPT model wrapper in LangChain)
     # It takes prompt text and returns AI-generated response
-    llm = ChatOpenAI(
-        temperature=0,  # 0 = deterministic output (less randomness)
-        model="gpt-4.1"   # model used for generation
-    )
+    
+    llm = ChatOllama(model="llama3")
 
     # LCEL Chain:
     # Combines prompt + model into one pipeline
