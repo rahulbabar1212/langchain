@@ -1,63 +1,46 @@
 from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
-from langchain_openai import ChatOpenAI
+from langchain_ollama import ChatOllama
+# from langchain_openai import ChatOpenAI  # not needed now
 
-# Loads environment variables from .env file
-# Used to securely store API keys like OPENAI_API_KEY
 load_dotenv()
 
-
 def main():
-    # Entry point of the program
-    print("Hello from langchain!")
+    print("Welcome to LangChain")
 
-    # Large input text (data source for the LLM)
-    # This is the information we want the model to analyze
-    information = """Elon Reeve Musk ... (full text here)"""
+    user_input = input("Enter your data: ")
 
-    # Prompt template defines HOW we ask the model
-    # {information} is a placeholder that will be filled dynamically
     summary_template = """
-Given the information below about a person:
+    Analyze the following text:
+    {user_input}
 
-{information}
+    Provide:
+    1. A 2-line summary
+    2. Key skills (comma-separated)
+    3. Tone (professional / casual / technical)
+    """
 
-1. Write a short summary in 3 sentences.
-2. Give 2 interesting facts about the person.
-"""
-
-    # PromptTemplate:
-    # Converts structured input (dict) → formatted prompt string
-    # Example: {"information": "..."} → full prompt text
+    # ✅ FIX 1: correct parameter name
     prompt = PromptTemplate(
-        input_variables=["information"],  # variables expected in template
-        template=summary_template,        # actual prompt structure
+        input_variables=["user_input"],   # ❗ was wrong
+        template=summary_template
     )
 
-    # ChatOpenAI:
-    # This is the LLM (GPT model wrapper in LangChain)
-    # It takes prompt text and returns AI-generated response
-    llm = ChatOpenAI(
-        temperature=0,  # 0 = deterministic output (less randomness)
-        model="gpt-4.1"   # model used for generation
+    # ✅ Using local model (Ollama)
+    llm = ChatOllama(
+        temperature=0,
+        model="llama3"
     )
 
-    # LCEL Chain:
-    # Combines prompt + model into one pipeline
-    # Flow: dict → PromptTemplate → ChatOpenAI → output
+    # ✅ Chain
     chain = prompt | llm
 
-    # invoke():
-    # Runs the chain by passing input data
-    # Returns AIMessage (not just string)
-    response = chain.invoke({"information": information})
+    # ✅ FIX 2: correct key + variable
+    response = chain.invoke({"user_input": user_input})
 
-    # Prints final response content (text only)
-    print("\n===== RESULT =====\n")
+    print("\nResult:\n")
     print(response.content)
 
 
-# Ensures script runs only when executed directly
-# (not when imported into another file)
 if __name__ == "__main__":
     main()
